@@ -1,0 +1,51 @@
+name: Auto Generate AI Tutorial Post
+
+on:
+  # 每天早上 8:00 (UTC 0:00) 自动触发
+  schedule:
+    - cron: '0 0 * * *'
+  # 允许在 GitHub 网页上通过按钮手动触发
+  workflow_dispatch:
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: |
+          npm ci || npm install
+          
+      - name: Generate Post using AI
+        # 运行刚才我们编写的脚本
+        run: node scripts/generate-post.js
+        env:
+          # 需要在 GitHub 仓库的 Settings -> Secrets 中添加 OPENAI_API_KEY
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Commit and Push changes
+        run: |
+          # 检查是否有文件发生变动
+          if [[ -z $(git status -s) ]]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          
+          # 设置 Git 用户名和邮箱
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          
+          # 提交生成的 Markdown 和 config.ts
+          git add public/posts/ src/data/config.ts
+          git commit -m "docs: auto-generate new AI tutorial post [skip ci]"
+          
+          # 推送代码到当前分支
+          git push
