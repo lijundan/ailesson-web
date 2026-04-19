@@ -8,8 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "generate": "node scripts/generate-post.js"
-  },  "check": "tsc -b --noEmit"
+    "generate": "node scripts/generate-post.js",
+    "check": "tsc -b --noEmit"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",
